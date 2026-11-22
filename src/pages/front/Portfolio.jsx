@@ -1,176 +1,613 @@
-import React, { useState } from "react";
-import { ArrowRight, Code2, Cpu, Smartphone, Globe } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  ChevronLeft,
+  ChevronRight,
+  Code2,
+  Cpu,
+  Smartphone,
+  Globe,
+  Maximize2,
+  Send,
+  X,
+} from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+
+const CATEGORIES = [
+  "All",
+  "Web Development",
+  // "AI & IoT",
+  // "Mobile Apps",
+];
+
+const PROJECTS = [
+  // {
+  //   id: "smart-classroom",
+  //   title: "Smart Classroom Command Center",
+  //   category: "AI & IoT",
+  //   image: "/img/portfolio-smart-class.jpg",
+  //   description:
+  //     "Automated environment control combining a web interface with microcontroller hardware for automated door locks and lighting.",
+  //   techStack: ["Laravel", "Arduino", "MySQL"],
+  //   icon: Cpu,
+  // },
+  {
+    id: "ict-center",
+    title: "ICT Center",
+    category: "Web Development",
+    image: "/img/software/ict-center.png",
+    description: "",
+    techStack: ["Laravel", "REST API"],
+    icon: Globe,
+  },
+  {
+    id: "ict-solution",
+    title: "ICT Solution",
+    category: "Web Development",
+    image: "/img/software/ict-solut.png",
+    description: "",
+    techStack: ["React", "Laravel", "REST API"],
+    icon: Globe,
+  },
+  // {
+  //   id: "face-recognition",
+  //   title: "Face Recognition Attendance",
+  //   category: "AI & IoT",
+  //   image: "/img/portfolio-face-rec.jpg",
+  //   description:
+  //     "Local face tracking application engineered with deep learning libraries to optimize camera detection feeds and logging.",
+  //   techStack: ["Python", "OpenCV", "Raspberry Pi 5"],
+  //   icon: Cpu,
+  // },
+  // {
+  //   id: "ecommerce-mobile",
+  //   title: "E-Commerce Mobile Store",
+  //   category: "Mobile Apps",
+  //   image: "/img/portfolio-mobile.jpg",
+  //   description:
+  //     "Native mobile application featuring modern visual designs, custom layout components, and secure authentication flows.",
+  //   techStack: ["Kotlin", "Jetpack Compose", "Firebase"],
+  //   icon: Smartphone,
+  // },
+];
+function getCircularOffset(index, activeIndex, total) {
+  if (total <= 1) return 0;
+  let offset = index - activeIndex;
+  if (total >= 3) {
+    const half = Math.floor(total / 2);
+    if (offset > half) offset -= total;
+    if (offset < -half) offset += total;
+  }
+  return offset;
+}
 
 export default function Portfolio() {
   const [activeFilter, setActiveFilter] = useState("All");
-
-  const categories = [
-    "All",
-    "Web Development",
-    // "AI & IoT",
-    //  "Mobile Apps"
-  ];
-
-  const projects = [
-    // {
-    //   title: "Smart Classroom Command Center",
-    //   category: "AI & IoT",
-    //   image: "/img/portfolio-smart-class.jpg",
-    //   description:
-    //     "Automated environment control combining a web interface with microcontroller hardware for automated door locks and lighting.",
-    //   techStack: ["Laravel", "Arduino", "MySQL"],
-    //   icon: <Cpu className="w-4 h-4" />,
-    // },
-    {
-      title: "ICT Center",
-      category: "Web Development",
-      image: "/img/software/ict-center.png",
-      description: "",
-      techStack: ["Laravel", "REST API"],
-      icon: <Globe className="w-4 h-4" />,
-    },
-    {
-      title: "ICT Solution ",
-      category: "Web Development",
-
-      image: "/img/software/ict-solut.png",
-
-      description: "",
-      techStack: ["React", "Laravel", "REST API"],
-      icon: <Globe className="w-4 h-4" />,
-    },
-    // {
-    //   title: "Face Recognition Attendance",
-    //   category: "AI & IoT",
-    //   image: "/img/portfolio-face-rec.jpg",
-    //   description:
-    //     "Local face tracking application engineered with deep learning libraries to optimize camera detection feeds and logging.",
-    //   techStack: ["Python", "OpenCV", "Raspberry Pi 5"],
-    //   icon: <Cpu className="w-4 h-4" />,
-    // },
-    // {
-    //   title: "E-Commerce Mobile Store",
-    //   category: "Mobile Apps",
-    //   image: "/img/portfolio-mobile.jpg",
-    //   description:
-    //     "Native mobile application featuring modern visual designs, custom layout components, and secure authentication flows.",
-    //   techStack: ["Kotlin", "Jetpack Compose", "Firebase"],
-    //   icon: <Smartphone className="w-4 h-4" />,
-    // },
-  ];
+  const [selectedProject, setSelectedProject] = useState(null);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [touchStartX, setTouchStartX] = useState(null);
 
   const filteredProjects =
     activeFilter === "All"
-      ? projects
-      : projects.filter((project) => project.category === activeFilter);
+      ? PROJECTS
+      : PROJECTS.filter((project) => project.category === activeFilter);
+
+  const safeActiveIndex =
+    filteredProjects.length > 0 ? activeIndex % filteredProjects.length : 0;
+
+  const handlePrev = () => {
+    if (filteredProjects.length <= 1) return;
+    setActiveIndex(
+      (prev) => (prev - 1 + filteredProjects.length) % filteredProjects.length
+    );
+  };
+
+  const handleNext = () => {
+    if (filteredProjects.length <= 1) return;
+    setActiveIndex((prev) => (prev + 1) % filteredProjects.length);
+  };
+
+  // Keyboard left/right arrow navigation when modal is closed
+  useEffect(() => {
+    if (selectedProject || filteredProjects.length <= 1) return;
+
+    const onKeyDown = (e) => {
+      if (e.key === "ArrowLeft") handlePrev();
+      if (e.key === "ArrowRight") handleNext();
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [selectedProject, filteredProjects.length]);
+
+  // Close case study inspector on Escape key & lock background scroll
+  useEffect(() => {
+    if (!selectedProject) return;
+
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") setSelectedProject(null);
+    };
+
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = "";
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [selectedProject]);
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-[#050B14] py-24 transition-colors duration-300">
-      <div className="max-w-[1200px] mx-auto px-6">
-        {/* Header Section */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-16">
-          <div className="max-w-2xl">
-            <h1 className="text-4xl md:text-5xl font-bold text-slate-900 dark:text-white tracking-tight mb-4">
+    <div className="min-h-screen bg-slate-50 dark:bg-[#050B14] py-24 lg:py-28 transition-colors duration-300 selection:bg-[#00FF9F]/30">
+      <div className="max-w-[1400px] mx-auto px-6 lg:px-12">
+        {/* ======================================= */}
+        {/* 1. EDITORIAL HEADER & FILTER RAIL       */}
+        {/* ======================================= */}
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 pb-10 mb-14 border-b border-slate-200 dark:border-slate-800">
+          <motion.div
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+            className="max-w-2xl"
+          >
+            <div className="flex items-center gap-3 mb-4">
+              <span className="h-[2px] w-10 bg-gradient-to-r from-blue-600 to-[#00FF9F]" />
+              <span className="font-mono text-xs font-semibold uppercase tracking-[0.2em] text-blue-600 dark:text-[#00FF9F]">
+                Selected Work
+              </span>
+            </div>
+
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-semibold text-slate-900 dark:text-white tracking-tight leading-[1.08] mb-4">
               Our Work.
             </h1>
-            <p className="text-lg text-slate-500 dark:text-slate-400">
+
+            <p className="text-base sm:text-lg text-slate-600 dark:text-slate-400 font-normal leading-relaxed">
               A selection of our most recent engineering, design, and hardware
               solutions.
             </p>
-          </div>
+          </motion.div>
 
-          {/* Filter Pills */}
-          <div className="flex flex-wrap gap-2">
-            {categories.map((cat) => (
-              <button
-                key={cat}
-                onClick={() => setActiveFilter(cat)}
-                className={`px-5 py-2.5 rounded-full text-sm font-semibold transition-all duration-300 ${
-                  activeFilter === cat
-                    ? "bg-blue-600 text-white shadow-md dark:bg-blue-500"
-                    : "bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 dark:bg-slate-900/60 dark:text-slate-400 dark:border-slate-800 dark:hover:bg-slate-800"
-                }`}
-              >
-                {cat}
-              </button>
-            ))}
-          </div>
+          {/* Sharp Segmented Filter Rail */}
+          <motion.div
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{
+              duration: 0.55,
+              delay: 0.1,
+              ease: [0.22, 1, 0.36, 1],
+            }}
+            role="tablist"
+            aria-label="Filter projects by category"
+            className="inline-flex flex-wrap border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#08101E] divide-x divide-slate-200 dark:divide-slate-800 self-start lg:self-end"
+          >
+            {CATEGORIES.map((cat) => {
+              const isActive = activeFilter === cat;
+              return (
+                <button
+                  key={cat}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => {
+                    setActiveFilter(cat);
+                    setActiveIndex(0);
+                  }}
+                  className={`relative px-5 py-3 rounded-none font-mono text-xs font-semibold uppercase tracking-widest transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-600 dark:focus-visible:ring-[#00FF9F] ${isActive
+                    ? "text-white dark:text-[#00FF9F]"
+                    : "text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white"
+                    }`}
+                >
+                  {isActive && (
+                    <motion.div
+                      layoutId="portfolio-filter-plate"
+                      transition={{
+                        type: "spring",
+                        stiffness: 420,
+                        damping: 34,
+                      }}
+                      className="absolute inset-0 bg-[#0B1528] dark:bg-[#0F1E3A] z-0"
+                    >
+                      <span className="absolute inset-x-0 bottom-0 h-[2px] bg-[#00FF9F]" />
+                    </motion.div>
+                  )}
+                  <span className="relative z-10">{cat}</span>
+                </button>
+              );
+            })}
+          </motion.div>
         </div>
 
-        {/* Projects Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-24">
-          {filteredProjects.map((project, idx) => (
+        {/* ======================================= */}
+        {/* 2. ARCHITECTURAL SHOWCASE DOSSIERS      */}
+        {/* ======================================= */}
+        {/* ======================================= */}
+        {/* 2. 3D COVERFLOW SHOWCASE DECK           */}
+        {/* ======================================= */}
+        <div className="mb-24">
+          <div
+            className="relative w-full h-[500px] sm:h-[530px] flex items-center justify-center overflow-hidden select-none"
+            style={{ perspective: "1400px" }}
+            onTouchStart={(e) => setTouchStartX(e.touches[0].clientX)}
+            onTouchEnd={(e) => {
+              if (touchStartX === null) return;
+              const delta = e.changedTouches[0].clientX - touchStartX;
+              if (delta > 50) handlePrev();
+              if (delta < -50) handleNext();
+              setTouchStartX(null);
+            }}
+          >
+            {/* Subtle Ambient Center Spotlight Behind Active Card */}
             <div
-              key={idx}
-              className="group flex flex-col bg-white dark:bg-slate-900/60 border border-slate-200/60 dark:border-slate-800 rounded-[2rem] overflow-hidden shadow-sm hover:shadow-xl transition-all duration-500"
-            >
-              {/* Image Container */}
-              <div className="relative h-72 overflow-hidden bg-slate-100 dark:bg-slate-800">
-                <div className="absolute inset-0 bg-slate-900/10 dark:bg-black/20 z-10 group-hover:bg-transparent transition-colors duration-500" />
-                <img
-                  src={project.image}
-                  alt={project.title}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-[1.5s] ease-out"
-                />
-                <div className="absolute top-6 left-6 z-20 flex items-center gap-2 bg-white/90 dark:bg-slate-900/90 backdrop-blur-sm px-4 py-2 rounded-full text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">
-                  {project.icon} {project.category}
-                </div>
+              className="pointer-events-none absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[360px] sm:w-[520px] h-[280px] bg-blue-600/15 dark:bg-[#00FF9F]/[0.08] blur-[90px]"
+              aria-hidden="true"
+            />
+
+            {filteredProjects.map((project, idx) => {
+              const CategoryIcon = project.icon;
+              const offset = getCircularOffset(
+                idx,
+                safeActiveIndex,
+                filteredProjects.length
+              );
+              const abs = Math.abs(offset);
+              const isCenter = offset === 0;
+              const isVisible = abs <= 3;
+
+              // 3D Fan Geometry: center flat, side cards angled & stepped back
+              const xShift =
+                abs === 0
+                  ? "0%"
+                  : abs === 1
+                    ? `${offset * 58}%`
+                    : abs === 2
+                      ? `${offset * 50}%`
+                      : abs === 3
+                        ? `${offset * 44}%`
+                        : `${Math.sign(offset) * 150}%`;
+
+              const scale =
+                abs === 0 ? 1 : abs === 1 ? 0.86 : abs === 2 ? 0.74 : abs === 3 ? 0.62 : 0.5;
+
+              const rotateY =
+                abs === 0
+                  ? 0
+                  : abs === 1
+                    ? offset * -22
+                    : abs === 2
+                      ? offset * -32
+                      : Math.sign(offset) * -38;
+
+              const opacity =
+                abs === 0 ? 1 : abs === 1 ? 0.78 : abs === 2 ? 0.48 : abs === 3 ? 0.22 : 0;
+
+              const zIndex = isCenter ? 30 : Math.max(0, 25 - abs * 6);
+
+              return (
+                <motion.article
+                  key={project.id}
+                  initial={false}
+                  animate={{
+                    x: xShift,
+                    scale,
+                    rotateY,
+                    opacity,
+                    zIndex,
+                  }}
+                  transition={{
+                    type: "spring",
+                    stiffness: 260,
+                    damping: 28,
+                    mass: 0.9,
+                  }}
+                  onClick={() => {
+                    if (!isCenter) setActiveIndex(idx);
+                  }}
+                  style={{
+                    transformStyle: "preserve-3d",
+                    pointerEvents: isVisible ? "auto" : "none",
+                  }}
+                  className={`absolute w-[84vw] max-w-[430px] flex flex-col rounded-none border overflow-hidden transition-colors duration-300 ${isCenter
+                      ? "bg-white dark:bg-[#08101E] border-blue-600 dark:border-[#00FF9F]/70 shadow-[0_24px_60px_rgba(5,11,20,0.28)] dark:shadow-[0_24px_60px_rgba(0,0,0,0.65)]"
+                      : "bg-white/95 dark:bg-[#08101E] border-slate-300 dark:border-slate-800 cursor-pointer hover:border-blue-500/60 dark:hover:border-[#00FF9F]/40"
+                    }`}
+                >
+                  {/* Active Top Accent Hairline */}
+                  <div
+                    className={`absolute top-0 inset-x-0 h-[2px] z-30 bg-gradient-to-r from-blue-600 to-[#00FF9F] transition-opacity duration-300 ${isCenter ? "opacity-100" : "opacity-0"
+                      }`}
+                  />
+
+                  {/* Dimming Veil Over Inactive Side Cards */}
+                  {!isCenter && (
+                    <div
+                      className="absolute inset-0 z-20 bg-[#050B14]/25 dark:bg-[#050B14]/45 hover:bg-[#050B14]/15 transition-colors duration-300"
+                      aria-hidden="true"
+                    />
+                  )}
+
+                  {/* Top Bar */}
+                  <div className="flex items-center justify-between px-5 py-3 border-b border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#0B1528]">
+                    <div className="flex items-center gap-2 text-slate-700 dark:text-slate-200">
+                      <CategoryIcon className="w-3.5 h-3.5 text-blue-600 dark:text-[#00FF9F]" />
+                      <span className="font-mono text-[11px] font-semibold uppercase tracking-widest">
+                        {project.category}
+                      </span>
+                    </div>
+
+                    {isCenter && (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSelectedProject(project);
+                        }}
+                        className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-widest text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-[#00FF9F] transition-colors"
+                      >
+                        <span>Inspect</span>
+                        <Maximize2 className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                  </div>
+
+                  {/* Screenshot Viewport */}
+                  <div
+                    onClick={() => {
+                      if (isCenter) setSelectedProject(project);
+                    }}
+                    className={`relative w-full aspect-[16/10] overflow-hidden bg-[#050B14] border-b border-slate-200 dark:border-slate-800 ${isCenter ? "cursor-pointer group/img" : ""
+                      }`}
+                  >
+                    <img
+                      src={project.image}
+                      alt={project.title}
+                      draggable={false}
+                      className="w-full h-full object-cover object-top transition-transform duration-700 ease-out group-hover/img:scale-[1.03]"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#050B14]/50 via-transparent to-transparent pointer-events-none" />
+                  </div>
+
+                  {/* Card Content */}
+                  <div className="p-6 flex flex-col flex-grow">
+                    <h2 className="text-xl sm:text-2xl font-semibold text-slate-900 dark:text-white tracking-tight mb-2">
+                      {project.title}
+                    </h2>
+
+                    <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed line-clamp-2 mb-5">
+                      {project.description ||
+                        "Production-ready architecture engineered for speed, reliability, and scale."}
+                    </p>
+
+                    {/* Tech Stack Tags */}
+                    <div className="mt-auto flex flex-wrap gap-1.5">
+                      {project.techStack.map((tech) => (
+                        <span
+                          key={tech}
+                          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-none border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#0B1528] font-mono text-[11px] font-medium text-slate-700 dark:text-slate-200"
+                        >
+                          <Code2 className="w-3 h-3 text-blue-600 dark:text-[#00FF9F]" />
+                          {tech}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Flush Footer Action Bar */}
+                  <button
+                    type="button"
+                    disabled={!isCenter}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      if (isCenter) setSelectedProject(project);
+                    }}
+                    className="w-full px-6 py-3.5 rounded-none border-t border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-[#0B1528]/80 flex items-center justify-between font-mono text-xs font-semibold uppercase tracking-widest text-slate-900 dark:text-slate-100 hover:bg-[#0B1528] hover:text-white dark:hover:bg-[#0F1E3A] dark:hover:text-[#00FF9F] disabled:opacity-60 transition-colors duration-200 group/btn focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-600 dark:focus-visible:ring-[#00FF9F]"
+                  >
+                    <span>View Case Study</span>
+                    <ArrowUpRight className="w-4 h-4 text-blue-600 dark:text-blue-400 group-hover/btn:text-[#00FF9F] group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5 transition-all duration-200" />
+                  </button>
+                </motion.article>
+              );
+            })}
+          </div>
+
+          {/* Sharp Deck Controls (No Dots, No Index Numbers) */}
+          {filteredProjects.length > 1 && (
+            <div className="mt-6 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-slate-200 dark:border-slate-800 pt-6">
+              {/* Horizontal Progress Bars */}
+              <div className="flex items-center gap-2" role="tablist" aria-label="Select project slide">
+                {filteredProjects.map((project, idx) => {
+                  const isCurrent = idx === safeActiveIndex;
+                  return (
+                    <button
+                      key={project.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={isCurrent}
+                      aria-label={`Show ${project.title}`}
+                      onClick={() => setActiveIndex(idx)}
+                      className="py-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 dark:focus-visible:ring-[#00FF9F]"
+                    >
+                      <span
+                        className={`block h-[2px] transition-all duration-300 ${isCurrent
+                            ? "w-12 bg-gradient-to-r from-blue-600 to-[#00FF9F]"
+                            : "w-6 bg-slate-300 dark:bg-slate-700 hover:bg-slate-400 dark:hover:bg-slate-500"
+                          }`}
+                      />
+                    </button>
+                  );
+                })}
               </div>
 
-              {/* Content Container */}
-              <div className="p-8 flex flex-col flex-grow">
-                <h3 className="text-2xl font-bold text-slate-900 dark:text-white mb-3">
-                  {project.title}
-                </h3>
-                <p className="text-slate-500 dark:text-slate-400 mb-6 flex-grow leading-relaxed">
-                  {project.description}
-                </p>
-
-                {/* Tech Stack Tags */}
-                <div className="flex flex-wrap gap-2 mb-8">
-                  {project.techStack.map((tech, i) => (
-                    <span
-                      key={i}
-                      className="flex items-center gap-1.5 px-3 py-1.5 bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-700/50 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-300"
-                    >
-                      <Code2 className="w-3 h-3 text-blue-500" /> {tech}
-                    </span>
-                  ))}
-                </div>
-
-                <div className="mt-auto">
-                  <button className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
-                    View Case Study{" "}
-                    <ArrowRight className="w-4 h-4 transform group-hover:translate-x-1 transition-transform" />
-                  </button>
-                </div>
+              {/* Joined Prev / Next Controls */}
+              <div className="inline-flex border border-slate-200 dark:border-slate-800 divide-x divide-slate-200 dark:divide-slate-800 bg-white dark:bg-[#08101E]">
+                <button
+                  type="button"
+                  onClick={handlePrev}
+                  aria-label="Previous project"
+                  className="px-4 py-2.5 rounded-none text-slate-600 dark:text-slate-300 hover:bg-[#0B1528] hover:text-[#00FF9F] dark:hover:bg-[#0F1E3A] dark:hover:text-[#00FF9F] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-600 dark:focus-visible:ring-[#00FF9F]"
+                >
+                  <ChevronLeft className="w-5 h-5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={handleNext}
+                  aria-label="Next project"
+                  className="px-4 py-2.5 rounded-none text-slate-600 dark:text-slate-300 hover:bg-[#0B1528] hover:text-[#00FF9F] dark:hover:bg-[#0F1E3A] dark:hover:text-[#00FF9F] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-600 dark:focus-visible:ring-[#00FF9F]"
+                >
+                  <ChevronRight className="w-5 h-5" />
+                </button>
               </div>
             </div>
-          ))}
+          )}
         </div>
 
-        {/* Call to Action Banner */}
-        <div className="relative overflow-hidden bg-blue-600 dark:bg-blue-600/20 border border-transparent dark:border-blue-500/30 rounded-[2.5rem] p-10 md:p-16 text-center shadow-lg">
-          <div className="relative z-10 max-w-2xl mx-auto">
-            <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">
-              Have a project in mind?
-            </h2>
-            <p className="text-blue-100 dark:text-blue-200 text-lg mb-8">
-              Whether it is a full-stack web application or a custom hardware
-              integration, our team is ready to build it.
-            </p>
-            <a
-              href="https://t.me/nhanhnhim"
-              className="bg-white text-blue-600 font-bold px-8 py-4 rounded-full hover:bg-slate-50 transition-colors hover:shadow-xl inline-flex items-center gap-2"
-            >
-              Start a Conversation <ArrowRight className="w-5 h-5" />
-            </a>
+        {/* ======================================= */}
+        {/* 3. ARCHITECTURAL CTA BANNER             */}
+        {/* ======================================= */}
+        <motion.section
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.25 }}
+          transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+          className="relative overflow-hidden rounded-none border border-slate-200 dark:border-slate-800 bg-[#050B14] p-8 sm:p-12 lg:p-16"
+        >
+          {/* Subtle Architectural Grid Background */}
+          <div
+            className="pointer-events-none absolute inset-0 opacity-20 bg-[linear-gradient(to_right,#1e293b_1px,transparent_1px),linear-gradient(to_bottom,#1e293b_1px,transparent_1px)] bg-[size:48px_48px]"
+            aria-hidden="true"
+          />
+          <div
+            className="pointer-events-none absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-blue-600 via-blue-400 to-[#00FF9F]"
+            aria-hidden="true"
+          />
+
+          <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+            <div className="max-w-2xl">
+              <span className="block font-mono text-xs font-semibold uppercase tracking-[0.2em] text-[#00FF9F] mb-3">
+                Start Building
+              </span>
+              <h2 className="text-3xl sm:text-4xl font-semibold text-white tracking-tight mb-3">
+                Have a project in mind?
+              </h2>
+              <p className="text-slate-300 text-base sm:text-lg font-normal leading-relaxed">
+                Whether it is a full-stack web application or a custom hardware
+                integration, our team is ready to build it.
+              </p>
+            </div>
+
+            <div className="shrink-0">
+              <a
+                href="https://t.me/nhanhnhim"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group inline-flex items-center justify-center gap-3 p-1.5 pr-6 rounded-none bg-white hover:bg-slate-100 text-[#050B14] font-semibold text-sm transition-colors duration-200 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00FF9F]"
+              >
+                <span className="w-10 h-10 rounded-none bg-[#0B1528] flex items-center justify-center text-[#00FF9F]">
+                  <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform duration-200" />
+                </span>
+                <span>Start a Conversation</span>
+              </a>
+            </div>
           </div>
-          {/* Decorative background elements */}
-          <div className="absolute top-0 right-0 -mr-20 -mt-20 w-64 h-64 bg-white/10 rounded-full blur-3xl"></div>
-          <div className="absolute bottom-0 left-0 -ml-20 -mb-20 w-80 h-80 bg-black/10 dark:bg-blue-500/20 rounded-full blur-3xl"></div>
-        </div>
+        </motion.section>
       </div>
+
+      {/* ======================================= */}
+      {/* 4. CASE STUDY PREVIEW MODAL             */}
+      {/* ======================================= */}
+      <AnimatePresence>
+        {selectedProject && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            onClick={() => setSelectedProject(null)}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-[#050B14]/85 backdrop-blur-sm p-4 sm:p-6"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="project-modal-title"
+          >
+            <motion.div
+              initial={{ opacity: 0, y: 18, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 12, scale: 0.98 }}
+              transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+              onClick={(e) => e.stopPropagation()}
+              className="w-full max-w-4xl max-h-[90vh] flex flex-col rounded-none border border-slate-700 bg-[#08101E] text-white overflow-hidden"
+            >
+              {/* Modal Header */}
+              <div className="flex items-center justify-between px-6 py-4 border-b border-slate-800 bg-[#050B14]">
+                <div>
+                  <span className="block font-mono text-[11px] uppercase tracking-widest text-[#00FF9F]">
+                    {selectedProject.category}
+                  </span>
+                  <h3
+                    id="project-modal-title"
+                    className="text-lg sm:text-xl font-semibold text-white tracking-tight"
+                  >
+                    {selectedProject.title}
+                  </h3>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setSelectedProject(null)}
+                  aria-label="Close preview"
+                  className="p-2.5 rounded-none border border-slate-800 text-slate-400 hover:border-[#00FF9F]/50 hover:text-[#00FF9F] transition-colors"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              {/* Scrollable Preview Body */}
+              <div className="overflow-y-auto">
+                <div className="w-full bg-[#050B14] border-b border-slate-800">
+                  <img
+                    src={selectedProject.image}
+                    alt={selectedProject.title}
+                    className="w-full max-h-[55vh] object-contain mx-auto"
+                  />
+                </div>
+
+                <div className="p-6 sm:p-8 flex flex-col sm:flex-row sm:items-end justify-between gap-6">
+                  <div className="space-y-4 max-w-xl">
+                    {selectedProject.description && (
+                      <p className="text-slate-300 text-sm sm:text-base leading-relaxed">
+                        {selectedProject.description}
+                      </p>
+                    )}
+
+                    <div className="flex flex-wrap gap-2">
+                      {selectedProject.techStack.map((tech) => (
+                        <span
+                          key={tech}
+                          className="inline-flex items-center gap-2 px-3 py-1.5 rounded-none border border-slate-800 bg-[#0B1528] font-mono text-xs text-slate-200"
+                        >
+                          <Code2 className="w-3.5 h-3.5 text-[#00FF9F]" />
+                          {tech}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+
+                  <a
+                    href="https://t.me/nhanhnhim"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="shrink-0 inline-flex items-center justify-center gap-3 p-1.5 pr-5 rounded-none bg-white hover:bg-slate-100 text-[#050B14] font-semibold text-xs uppercase tracking-wider transition-colors"
+                  >
+                    <span className="w-8 h-8 rounded-none bg-[#0B1528] flex items-center justify-center text-[#00FF9F]">
+                      <Send className="w-3.5 h-3.5" />
+                    </span>
+                    <span>Request Similar Build</span>
+                  </a>
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

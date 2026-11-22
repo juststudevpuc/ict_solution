@@ -28,9 +28,12 @@ import {
   Network,
   Shield,
 } from "lucide-react";
-import { motion } from "framer-motion";
+import { animate, motion, useMotionValue, useTransform } from "framer-motion";
 import { Link, useNavigate } from "react-router-dom";
 import ServicesSection from "@/components/cards/ServicesSection";
+import { useEffect } from "react";
+import WhyChooseSection from "./WhyChooseSection";
+
 
 export default function HomePage() {
   const navigate = useNavigate();
@@ -38,99 +41,132 @@ export default function HomePage() {
   const navClick = () => {
     navigate("service");
   };
+  const count = useMotionValue(0);
+  const formattedCount = useTransform(count, (latest) =>
+    String(Math.round(latest)).padStart(2, "0")
+  );
+
+  useEffect(() => {
+    const controls = animate(count, 100, {
+      duration: 2.5,
+      ease: [0.22, 1, 0.36, 1],
+    });
+    return () => controls.stop();
+  }, [count]);
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-[#050B14] text-slate-900 dark:text-slate-50 font-sans antialiased selection:bg-blue-200 selection:text-blue-900 dark:selection:bg-blue-500/30 dark:selection:text-white overflow-x-hidden transition-colors duration-300 no-scrollbar">
       {/* ======================================= */}
-      {/* 1. HERO SECTION                         */}
+      {/* 1. HERO SECTION WITH INTEGRATED SLIDER  */}
       {/* ======================================= */}
       {/* Note: Hero text stays light because the video/image background is always dark */}
-      <header className="relative w-screen h-screen overflow-hidden">
+      <header className="relative w-full min-h-screen flex flex-col justify-between overflow-hidden bg-[#050B14]">
+        {/* Background Video */}
         <video
           autoPlay
           loop
           muted
           playsInline
-          className="absolute inset-0 w-full h-full object-cover z-0"
+          preload="auto"
+          className="absolute inset-0 w-full h-full object-cover z-0 pointer-events-none"
         >
-          <source src="/ict-solution-vdo.mp4" type="video/mp4" />
-          <img
-            src="/img/phnompenh.jpg"
-            alt="Phnom Penh City"
-            className="absolute inset-0 w-full h-full object-cover z-0"
-          />
+          <source src="/ict-solution-vdo-opt.mp4" type="video/mp4" />
         </video>
 
-        {/* Darkened overlay to ensure text readability */}
-        <div className="absolute inset-0 bg-slate-950/40 z-10"></div>
+        {/* Dark Navy Atmospheric Overlays */}
+        <div className="absolute inset-0 z-10 bg-[radial-gradient(ellipse_at_center,rgba(5,11,20,0.82)_0%,rgba(5,11,20,0.92)_65%,#050B14_100%)] backdrop-blur-[2px] pointer-events-none" />
+        <div className="absolute inset-0 z-10 bg-gradient-to-b from-[#050B14]/80 via-transparent to-[#050B14] pointer-events-none" />
 
-        <div className="relative z-20 flex flex-col items-center justify-center text-center w-full h-full px-6">
-          <div className="max-w-4xl mx-auto flex flex-col items-center">
+        {/* Architectural Guide Lines (Spanning Hero Height) */}
+        <div className="pointer-events-none absolute inset-0 z-10 max-w-[1400px] mx-auto border-x border-white/[0.08]">
+          {/* Top Corner Dot Markers */}
+          <span className="hidden lg:block absolute -top-[3px] -left-[3px] w-1.5 h-1.5 bg-[#00FF9F]/70" />
+          <span className="hidden lg:block absolute -top-[3px] -right-[3px] w-1.5 h-1.5 bg-[#00FF9F]/70" />
+        </div>
+
+        {/* Hero Content (Vertically Centered) */}
+        <div className="relative z-20 flex-1 flex flex-col items-center justify-center text-center px-6 pt-28 sm:pt-32 lg:pt-36 pb-12 sm:pb-16 w-full">
+          <div className="max-w-[1400px] mx-auto w-full flex flex-col items-center">
+            {/* 1. Left-to-Right Number Counter + Progress Bar */}
+
+
+            {/* 2. Two-Line Headline (Left-to-Right Mask Reveal) */}
             <motion.h1
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, ease: "easeOut" }}
-              className="text-5xl md:text-6xl lg:text-7xl font-bold text-white tracking-tighter leading-[1.1] mb-8 drop-shadow-md"
+              initial={{ clipPath: "inset(-15% 100% -15% 0%)", opacity: 0, x: -24 }}
+              animate={{ clipPath: "inset(-15% -5% -15% -5%)", opacity: 1, x: 0 }}
+              transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1], delay: 0.15 }}
+              className="text-4xl sm:text-5xl lg:text-6xl font-semibold text-white tracking-tight leading-[1.15] mb-5 sm:mb-6 max-w-4xl"
             >
-              Technology that works. <br className="hidden md:block" />
-              <span className="text-blue-100 font-light opacity-90">
-                Business that scales.
-              </span>
+              Technology that{" "}
+              <span className="inline-block px-3.5 py-0.5 rounded-xl bg-gradient-to-r from-blue-600 via-blue-500 to-[#00FF9F] text-[#050B14] font-bold shadow-sm">
+                works.
+              </span>{" "}
+              <br className="hidden sm:block" />
+              <span className="text-slate-200/90 font-light">Business that scales.</span>
             </motion.h1>
 
+            {/* 3. Compact Subtitle (Left-to-Right Mask Reveal) */}
             <motion.p
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, ease: "easeOut", delay: 0.2 }}
-              className="text-lg md:text-xl text-slate-200 max-w-2xl font-light leading-relaxed mb-12 drop-shadow-md"
+              initial={{ clipPath: "inset(0% 100% 0% 0%)", opacity: 0, x: -20 }}
+              animate={{ clipPath: "inset(0% 0% 0% 0%)", opacity: 1, x: 0 }}
+              transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1], delay: 0.32 }}
+              className="max-w-xl text-sm sm:text-base text-slate-300/85 leading-relaxed text-balance mb-8 sm:mb-10 font-normal"
             >
-              We provide the robust IT infrastructure, custom software, and
-              digital strategies you need to streamline operations and
-              accelerate your revenue growth.
+              We provide the robust IT infrastructure, custom software, and digital
+              strategies you need to streamline operations and accelerate your revenue
+              growth.
             </motion.p>
 
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, ease: "easeOut", delay: 0.4 }}
-            >
-              <a
+            {/* 4. Dual CTA Button Row (Staggered Left-to-Right Glide) */}
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5 w-full sm:w-auto">
+              <motion.a
+                initial={{ opacity: 0, x: -24 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1], delay: 0.45 }}
                 href="https://t.me/nhanhnhim"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-8 py-4 bg-blue-600 hover:bg-blue-500 text-white rounded-full font-semibold text-lg transition-all duration-300 shadow-[0_8px_30px_rgb(37,99,235,0.3)] hover:shadow-[0_12px_40px_rgb(37,99,235,0.4)] hover:-translate-y-1 focus:ring-4 focus:ring-blue-600/30"
+                className="w-full sm:w-auto bg-white hover:bg-slate-100 text-[#050B14] font-semibold text-sm rounded-lg p-1.5 pr-5 inline-flex items-center justify-center gap-3 shadow-lg shadow-black/30 transition-colors group active:scale-[0.98]"
               >
-                Start Your Transformation <ArrowRight className="w-5 h-5" />
-              </a>
-            </motion.div>
+                <span className="w-8 h-8 rounded-md bg-[#0B1528] flex items-center justify-center text-[#00FF9F] transition-transform duration-200 group-hover:translate-x-0.5">
+                  <ArrowRight className="w-4 h-4" />
+                </span>
+                <span>Start Your Transformation</span>
+              </motion.a>
+
+              <motion.a
+                initial={{ opacity: 0, x: -24 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1], delay: 0.58 }}
+                href="#services"
+                className="w-full sm:w-auto px-5 py-2.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 hover:border-[#00FF9F]/40 text-white text-sm font-medium transition-colors text-center active:scale-[0.98]"
+              >
+                Explore Solutions
+              </motion.a>
+            </div>
+          </div>
+        </div>
+
+        {/* Integrated Bottom Partner Slider Rail */}
+        <div className="relative z-20 w-full border-y border-white/[0.08] bg-[#050B14]/65 backdrop-blur-sm py-8 sm:py-10 lg:py-12">
+          {/* Hairline Intersection Corner Dot Markers */}
+          <div className="pointer-events-none absolute -top-1 inset-x-0 max-w-[1400px] mx-auto">
+            <span className="hidden lg:block absolute -left-1 top-0 w-2 h-2 bg-[#00FF9F]" />
+            <span className="hidden lg:block absolute -right-1 top-0 w-2 h-2 bg-[#00FF9F]" />
+          </div>
+          <div className="pointer-events-none absolute -bottom-1 inset-x-0 max-w-[1400px] mx-auto">
+            <span className="hidden lg:block absolute -left-1 top-0 w-2 h-2 bg-[#00FF9F]" />
+            <span className="hidden lg:block absolute -right-1 top-0 w-2 h-2 bg-[#00FF9F]" />
+          </div>
+
+          <div className="max-w-[1400px] mx-auto px-6 relative [&_img]:h-10 sm:[&_img]:h-12 lg:[&_img]:h-14 [&_img]:w-auto">
+            <Slider />
           </div>
         </div>
       </header>
 
       <main>
-        {/* ======================================= */}
-        {/* 2. OUR CLIENTS                          */}
-        {/* ======================================= */}
-        <section className="py-20 bg-slate-100 dark:bg-[#050B14] border-b border-slate-100 dark:border-slate-800/50 transition-colors duration-300">
-          <div className="max-w-[1400px] mx-auto px-6">
-            <div className="flex flex-col items-center text-center max-w-3xl mx-auto mb-12">
-              <h2 className="text-2xl md:text-3xl font-semibold text-slate-900 dark:text-white tracking-tight mb-4">
-                Trusted by industry leaders
-              </h2>
-              <p className="text-slate-500 dark:text-slate-400 font-medium">
-                We help our clients optimize business spend and maximize their
-                revenues.
-              </p>
-            </div>
-
-            <div className="w-full">
-              {/* Ensure your <Slider /> component also has dark mode classes inside it! */}
-              <Slider />
-            </div>
-          </div>
-        </section>
-
-        <div className="">
+        <div id="services">
           <ServicesSection />
         </div>
 
@@ -201,65 +237,8 @@ export default function HomePage() {
         {/* ======================================= */}
         {/* 5. WHY CHOOSE US                        */}
         {/* ======================================= */}
-        <section className="py-24 bg-slate-100 dark:bg-[#050B14] transition-colors duration-300">
-          <div className="max-w-[1400px] mx-auto px-6">
-            <div className="flex flex-col items-center text-center max-w-4xl mx-auto mb-20">
-              <h2 className="text-4xl md:text-5xl font-semibold text-slate-900 dark:text-white tracking-tight mb-6 leading-tight">
-                Why businesses choose ICT Solution{" "}
-                <br className="hidden md:block" />
-                as their technology partner.
-              </h2>
-              <p className="text-lg md:text-xl text-slate-500 dark:text-slate-400 font-light leading-relaxed max-w-3xl">
-                We help startups, growing businesses, and enterprises build
-                reliable, scalable software solutions. By applying AI where it
-                adds real value, we improve efficiency, accuracy, and long-term
-                system performance.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-              {[
-                {
-                  icon: ShieldCheck,
-                  title: "100% Reliable",
-                  desc: "Your business needs software that just works. We build strong systems that won't crash or slow down.",
-                },
-                {
-                  icon: Rocket,
-                  title: "Fast Deployment",
-                  desc: "Time is money. Our agile development process ensures your software gets to market faster.",
-                },
-                {
-                  icon: Zap,
-                  title: "AI-Driven Innovation",
-                  desc: "We integrate practical AI automation to reduce manual labor and drastically scale your operations.",
-                },
-                {
-                  icon: Users,
-                  title: "Customer Support",
-                  desc: "We don't just launch and leave. You get a dedicated technical team for ongoing maintenance.",
-                },
-              ].map((benefit, index) => {
-                const Icon = benefit.icon;
-                return (
-                  <div
-                    key={index}
-                    className="flex flex-col p-8 rounded-[2rem] bg-white dark:bg-slate-900/60 border border-slate-100 dark:border-slate-800 hover:border-slate-200 dark:hover:border-slate-700 shadow-[0_8px_30px_rgb(0,0,0,0.04)] dark:shadow-none hover:shadow-[0_20px_40px_rgb(0,0,0,0.06)] backdrop-blur-xl transition-all duration-500 group"
-                  >
-                    <div className="w-14 h-14 bg-blue-50 dark:bg-blue-900/20 rounded-2xl flex items-center justify-center mb-8 group-hover:scale-110 group-hover:bg-blue-600 transition-all duration-300">
-                      <Icon className="w-7 h-7 text-blue-600 dark:text-blue-400 group-hover:text-white transition-colors" />
-                    </div>
-                    <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-4 tracking-tight">
-                      {benefit.title}
-                    </h3>
-                    <p className="text-slate-500 dark:text-slate-400 leading-relaxed font-medium">
-                      {benefit.desc}
-                    </p>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
+        <section>
+          <WhyChooseSection/>
         </section>
       </main>
     </div>
