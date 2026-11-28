@@ -5,52 +5,51 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { request } from "@/utils/request/request";
 import { setUser } from "@/store/userSlice";
-import { clearAllCart } from "@/store/cartSlice";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
-import axios from "axios";
 
 export function LoginForm({ className, ...props }) {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
-  // Logic States (Untouched)
+  // Logic States
   const [form, setForm] = useState({ email: "", password: "" });
   const [validate, setValidate] = useState({});
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [authError, setAuthError] = useState("");
 
   const onSubmit = async (e) => {
     e.preventDefault();
     setIsLoading(true);
     setValidate({});
+    setAuthError("");
 
     try {
-      await axios.get("https://ict-solution-2.vercel.app/sanctum/csrf-cookie", {
-        withCredentials: true,
-        headers: {
-          Accept: "application/json",
-        },
-      });
-
       const res = await request("login", "post", form);
 
-      if (res && res.user) {
-        dispatch(clearAllCart());
-        localStorage.removeItem("persist:root");
-
+      if (res?.user && res?.token) {
+        localStorage.setItem("token", res.token);
         dispatch(setUser(res.user));
 
-        if (res.user.role === "admin") {
-          navigate("/admin", { replace: true });
+        const userRole = res.user.role?.toLowerCase();
+        if (["admin", "staff"].includes(userRole)) {
+          navigate("/admin/productPage", { replace: true });
         } else {
           navigate("/user", { replace: true });
         }
+      } else if (res?.error) {
+        if (res?.errors) setValidate(res.errors);
+        else setAuthError(res?.message || "Invalid credentials.");
+      } else {
+        setAuthError(res?.message || "Login failed. Please try again.");
       }
     } catch (error) {
-      console.error("Login error:", error);
-      const validationErrors = error?.errors || error?.response?.data?.errors;
-      if (validationErrors) {
-        setValidate(validationErrors);
+      if (error?.errors) {
+        setValidate(error.errors);
+      } else {
+        setAuthError(
+          error?.message || "Unable to connect to the server. Please try again."
+        );
       }
     } finally {
       setIsLoading(false);
@@ -59,6 +58,11 @@ export function LoginForm({ className, ...props }) {
 
   return (
     <form onSubmit={onSubmit} className={cn("w-full", className)} {...props}>
+      {authError && (
+        <div className="mb-4 p-3 rounded-xl border border-red-500/40 bg-red-500/10 text-sm text-red-600 dark:text-red-400">
+          {authError}
+        </div>
+      )}
       <div className="flex flex-col mb-6">
         {/* Grouped Input Box from the Image */}
         <div

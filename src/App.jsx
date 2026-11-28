@@ -36,6 +36,7 @@ import JobApplicationAdmin from "./pages/admin/JobApplicationAdmin";
 import ApplyJob from "./pages/front/ApplyJob";
 import JobInfo from "./pages/front/JobInfo";
 import SubscriptionPage from "./pages/front/SubscriptionPage";
+import PortfolioAdmin from "./pages/admin/PortfolioAdmin";
 export default function App() {
   return (
     <BrowserRouter>
@@ -100,6 +101,14 @@ export default function App() {
           <Route path="/admin" element={<AdminLayout />}>
             <Route index element={<Navigate to="orderPage" replace />} />
             {/* PROTECTED ROUTES */}
+            <Route
+              path="portfolio"
+              element={
+                <ProtectedRoute moduleKey="portfolio">
+                  <PortfolioAdmin />
+                </ProtectedRoute>
+              }
+            />
             <Route
               path="dashboard"
               element={

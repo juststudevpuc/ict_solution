@@ -2,6 +2,7 @@ import * as React from "react";
 import { useState, useEffect } from "react";
 import {
   Box,
+  Briefcase,
   BriefcaseBusiness,
   History,
   LucideLayoutDashboard,
@@ -29,6 +30,7 @@ import { request } from "@/utils/request/request"; // Adjust path if needed
 const BASE_NAV_MAIN = [
   { title: "Dashboard", url: "/admin/dashboard", icon: LucideLayoutDashboard },
   { title: "Product", url: "/admin/productPage", icon: Box },
+  { title: "Portfolio", url: "/admin/portfolio", icon: Briefcase },
   { title: "Order", url: "/admin/orderPage", icon: PackageCheck },
   { title: "Request Checkout", url: "/admin/request_order", icon: Mail },
   { title: "Inventory", url: "/admin/inventory", icon: Warehouse },

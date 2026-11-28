@@ -16,7 +16,6 @@ import { request } from "@/utils/request/request";
 import { setUser } from "@/store/userSlice";
 
 export function LoginAdminForm({ className, ...props }) {
-  // --- LOGIC REMAINS COMPLETELY UNCHANGED ---
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
@@ -24,43 +23,45 @@ export function LoginAdminForm({ className, ...props }) {
   const [validate, setValidate] = useState({});
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [authError, setAuthError] = useState("");
 
   const onSubmit = async (e) => {
     e.preventDefault();
     setIsLoading(true);
     setValidate({});
+    setAuthError("");
 
     try {
       const res = await request("login", "post", form);
 
-      if (res?.error) {
-        if (res?.errors) setValidate(res.errors);
-        setIsLoading(false);
-        return;
-      }
-
-      if (res) {
-        const userRole = res?.user?.role?.toLowerCase();
+      if (res?.user && res?.token) {
+        const userRole = res.user.role?.toLowerCase();
 
         if (["admin", "staff"].includes(userRole)) {
-          dispatch(setUser(res?.user));
+          localStorage.setItem("token", res.token);
+          dispatch(setUser(res.user));
           navigate("/admin/productPage", { replace: true });
         } else {
-          alert("Access Denied: You do not have Admin privileges.");
-          setIsLoading(false);
-          return;
+          setAuthError("Access Denied: You do not have Admin privileges.");
         }
+      } else if (res?.error) {
+        if (res?.errors) setValidate(res.errors);
+        else setAuthError(res?.message || "Invalid credentials.");
+      } else {
+        setAuthError(res?.message || "Login failed. Please try again.");
       }
     } catch (error) {
-      console.error("Login failed due to a network or server error:", error);
-      alert(
-        "An error occurred while trying to log in. Please check your connection.",
-      );
+      if (error?.errors) {
+        setValidate(error.errors);
+      } else {
+        setAuthError(
+          error?.message || "Unable to connect to the server. Please try again.",
+        );
+      }
     } finally {
       setIsLoading(false);
     }
   };
-  // ------------------------------------------
 
   return (
     <div className={cn("flex flex-col gap-6", className)} {...props}>
@@ -72,6 +73,11 @@ export function LoginAdminForm({ className, ...props }) {
         </CardHeader>
         <CardContent>
           <form onSubmit={onSubmit}>
+            {authError && (
+              <div className="mb-4 p-3 rounded-xl border border-red-500/40 bg-red-500/10 text-sm text-red-600 dark:text-red-400">
+                {authError}
+              </div>
+            )}
             <FieldGroup className="space-y-5">
               {/* Email Field */}
               <Field className="space-y-2">
