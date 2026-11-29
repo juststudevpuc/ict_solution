@@ -8,7 +8,7 @@ import {
   Building2,
   AlertCircle,
 } from "lucide-react";
-import { request } from "../utils/request";
+import { request } from "@/utils/request/request";
 
 const resolveLogoSrc = (logoUrl) => {
   if (!logoUrl) return "";
