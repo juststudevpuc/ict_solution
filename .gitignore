@@ -7,10 +7,35 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
+# Dependencies & build output
 node_modules
+/vendor
 dist
 dist-ssr
 *.local
+
+# Laravel cache & storage
+/bootstrap/cache/*.php
+!/bootstrap/cache/.gitignore
+/storage/*.key
+/storage/framework/cache/*
+!/storage/framework/cache/.gitignore
+/storage/framework/sessions/*
+!/storage/framework/sessions/.gitignore
+/storage/framework/views/*
+!/storage/framework/views/.gitignore
+/storage/logs/*
+!/storage/logs/.gitignore
+
+# Environment files & secrets
+.env
+.env.*
+!.env.example
+
+# Local SSL certificates & keys
+*.pem
+*.crt
+*.key
 
 # Editor directories and files
 .vscode/*
